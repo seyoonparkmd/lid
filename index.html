@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦁 LDI 사역 통합 관리 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #d4a574;
+            --primary-dark: #b8904f;
+            --secondary-color: #8b6f47;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --bg-light: #faf8f5;
+            --card-bg: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border-color: #e0d5c7;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #f5f1eb 0%, #e8dfd5 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 헤더 */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 16px;
+        }
+
+        /* 컨테이너 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 탭 네비게이션 */
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: var(--card-bg);
+            padding: 8px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* 탭 콘텐츠 */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 카드 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .card-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        .card-icon {
+            font-size: 26px;
+        }
+
+        /* 그리드 레이아웃 */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* 폼 그룹 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* 입력 그리드 */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        /* 버튼 */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        /* 통계 카드 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #fff 0%, var(--bg-light) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .stat-target {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--success-color) 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* 테이블 */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 일별 기록 카드 */
+        .daily-record-card {
+            background: #fffef9;
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .daily-record-card:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .daily-record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .daily-record-date {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .daily-record-total {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .daily-record-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .daily-record-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .daily-record-item-icon {
+            font-size: 16px;
+        }
+
+        .daily-record-item-value {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .delete-record-btn {
+            padding: 4px 12px;
+            font-size: 12px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .delete-record-btn:hover {
+            background: #da190b;
+        }
+
+        /* 기도제목 카드 */
+        .prayer-card {
+            background: #fffef9;
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .prayer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .prayer-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .prayer-person {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .prayer-content {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        /* 빈 상태 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        /* 경고 섹션 */
+        .danger-zone {
+            background: #fff5f5;
+            border: 2px solid #ffcdd2;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .danger-zone h3 {
+            color: var(--danger-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .input-grid,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .daily-record-items {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* 토스트 알림 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card-bg);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* 뱃지 */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-warning {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .badge-danger {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* 반기 선택 */
+        .semester-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            align-items: center;
+        }
+
+        .semester-selector label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .semester-selector select {
+            padding: 10px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            background: white;
+        }
+
+        /* 필터 버튼 */
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <h1><span>🦁</span> LDI 사역 통합 관리 시스템</h1>
+            <p>사역의 목표를 설정하고, 기록하며, 함께 기도합니다</p>
+        </div>
+
+        <!-- 탭 네비게이션 -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('daily')">
+                <span>📍</span> 오늘의 사역
+            </button>
+            <button class="tab-btn" onclick="switchTab('history')">
+                <span>📅</span> 일별 히스토리
+            </button>
+            <button class="tab-btn" onclick="switchTab('goals')">
+                <span>⚙️</span> 목표 설정
+            </button>
+            <button class="tab-btn" onclick="switchTab('stats')">
+                <span>📊</span> 누적 현황
+            </button>
+            <button class="tab-btn" onclick="switchTab('prayer')">
+                <span>🙏</span> 기도제목
+            </button>
+            <button class="tab-btn" onclick="switchTab('settings')">
+                <span>⚡</span> 관리
+            </button>
+        </div>
+
+        <!-- 탭 1: 오늘의 사역 -->
+        <div id="daily" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📍</span>
+                    <h2>오늘의 사역 수치 기록</h2>
+                </div>
+                
+                <div class="semester-selector">
+                    <label>현재 반기:</label>
+                    <select id="currentSemester" onchange="updateCurrentSemester()">
+                        <!-- JavaScript로 동적 생성 -->
+                    </select>
+                </div>
+
+                <form id="dailyForm">
+                    <div class="form-group">
+                        <label>날짜 📅</label>
+                        <input type="date" id="recordDate" required>
+                        <span class="form-hint">기록할 날짜를 선택하세요</span>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="form-group">
+                            <label>컨택 📞</label>
+                            <input type="number" id="contact" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>풀복음 ✝️</label>
+                            <input type="number" id="fullGospel" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>영접 🙏</label>
+                            <input type="number" id="accept" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>양육 📚</label>
+                            <input type="number" id="nurture" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>캠퍼스 🏫</label>
+                            <input type="number" id="campus" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>토요훈련 💪</label>
+                            <input type="number" id="saturdayTraining" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>예배 ⛪</label>
+                            <input type="number" id="worship" min="0" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-success">
+                            <span>💾</span> 기록 저장
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="copyAllRecords()">
+                            <span>📋</span> 전체 기록 복사
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🙏</span>
+                    <h2>대상자 정보 & 기도제목</h2>
+                </div>
+
+                <form id="prayerForm">
+                    <div class="form-group">
+                        <label>대상자 이름</label>
+                        <input type="text" id="prayerName" placeholder="예: 김철수" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>기도제목</label>
+                        <textarea id="prayerContent" placeholder="구체적인 기도제목을 작성해주세요..." required></textarea>
+                        <span class="form-hint">이 기도제목은 히스토리에 저장됩니다</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span>🙏</span> 기도제목 저장
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 탭 2: 일별 히스토리 (새로 추가) -->
+        <div id="history" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📅</span>
+                    <h2>일별 사역 히스토리</h2>
+                </div>
+
+                <div class="semester-selector">
+                    <label>조회 반기:</label>
+                    <select id="historySemester" onchange="loadDailyHistory()">
+                        <!-- JavaScript로 동적 생성 -->
+                    </select>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterHistory('all')">전체</button>
+                    <button class="filter-btn" onclick="filterHistory('week')">최근 7일</button>
+                    <button class="filter-btn" onclick="filterHistory('month')">최근 30일</button>
+                </div>
+
+                <div id="dailyHistoryContainer">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭 3: 목표 설정 -->
+        <div id="goals" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚙️</span>
+                    <h2>반기별 목표치 설정</h2>
+                </div>
+
+                <div class="semester-selector">
+                    <label>목표 설정 반기:</label>
+                    <select id="goalSemester" onchange="loadGoalsForSemester()">
+                        <!-- JavaScript로 동적 생성 -->
+                    </select>
+                </div>
+
+                <form id="goalsForm">
+                    <div class="input-grid">
+                        <div class="form-group">
+                            <label>컨택 목표 📞</label>
+                            <input type="number" id="goalContact" min="0" placeholder="0" onchange="saveGoal('contact', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>풀복음 목표 ✝️</label>
+                            <input type="number" id="goalFullGospel" min="0" placeholder="0" onchange="saveGoal('fullGospel', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>영접 목표 🙏</label>
+                            <input type="number" id="goalAccept" min="0" placeholder="0" onchange="saveGoal('accept', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>양육 목표 📚</label>
+                            <input type="number" id="goalNurture" min="0" placeholder="0" onchange="saveGoal('nurture', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>캠퍼스 목표 🏫</label>
+                            <input type="number" id="goalCampus" min="0" placeholder="0" onchange="saveGoal('campus', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>토요훈련 목표 💪</label>
+                            <input type="number" id="goalSaturdayTraining" min="0" placeholder="0" onchange="saveGoal('saturdayTraining', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label>예배 목표 ⛪</label>
+                            <input type="number" id="goalWorship" min="0" placeholder="0" onchange="saveGoal('worship', this.value)">
+                        </div>
+                    </div>
+
+                    <div class="form-hint" style="margin-top: 20px; text-align: center;">
+                        ℹ️ 입력 즉시 해당 반기 목표로 자동 저장됩니다
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 탭 4: 누적 현황 -->
+        <div id="stats" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h2>현재 반기 누적 현황</h2>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+
+                <div class="table-container">
+                    <table id="statsTable">
+                        <thead>
+                            <tr>
+                                <th>항목</th>
+                                <th>누적</th>
+                                <th>목표</th>
+                                <th>달성률</th>
+                                <th>상태</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTableBody">
+                            <!-- JavaScript로 동적 생성 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭 5: 기도제목 -->
+        <div id="prayer" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📖</span>
+                    <h2>누적 기도제목 히스토리</h2>
+                </div>
+
+                <div id="prayerHistory">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭 6: 관리 -->
+        <div id="settings" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📤</span>
+                    <h2>카톡 공유용 데이터 복사</h2>
+                </div>
+
+                <div class="semester-selector">
+                    <label>조회 반기:</label>
+                    <select id="exportSemester" onchange="generateKakaoMessage()">
+                        <!-- JavaScript로 동적 생성 -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>날짜 선택 (오늘의 사역)</label>
+                    <input type="date" id="exportDate" onchange="generateKakaoMessage()">
+                    <span class="form-hint">선택한 날짜의 사역 내용이 포함됩니다</span>
+                </div>
+
+                <div class="card" style="background: var(--bg-light); margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 16px; color: var(--primary-dark);">📋 미리보기</h3>
+                    <pre id="kakaoPreview" style="white-space: pre-wrap; line-height: 1.8; color: var(--text-primary); font-family: inherit; font-size: 14px;">미리보기를 생성하려면 날짜를 선택하세요.</pre>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="copyKakaoMessage()">
+                        <span>💬</span> 카톡용 메시지 복사
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💾</span>
+                    <h2>백업 및 복원</h2>
+                </div>
+
+                <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                    모든 데이터를 JSON 형식으로 백업하거나 다른 기기로 이동할 수 있습니다.
+                </p>
+
+                <div class="btn-group">
+                    <button class="btn btn-outline" onclick="exportData()">
+                        <span>💾</span> 전체 데이터 백업 (JSON)
+                    </button>
+                    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">
+                        <span>📤</span> 데이터 가져오기
+                    </button>
+                </div>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            </div>
+
+            <div class="danger-zone">
+                <h3>⚠️ 위험 영역</h3>
+                <p style="margin-bottom: 16px; color: var(--text-secondary);">
+                    아래 작업은 되돌릴 수 없습니다. 신중하게 선택해주세요.
+                </p>
+
+                <div class="btn-group">
+                    <button class="btn btn-danger" onclick="resetCurrentSemester()">
+                        <span>🔄</span> 현재 반기 실적 초기화
+                    </button>
+                    <button class="btn btn-danger" onclick="formatAllData()">
+                        <span>⚡</span> 전체 데이터 포맷 (10개년)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // 데이터 구조
+        const categories = {
+            contact: { label: '컨택', icon: '📞' },
+            fullGospel: { label: '풀복음', icon: '✝️' },
+            accept: { label: '영접', icon: '🙏' },
+            nurture: { label: '양육', icon: '📚' },
+            campus: { label: '캠퍼스', icon: '🏫' },
+            saturdayTraining: { label: '토요훈련', icon: '💪' },
+            worship: { label: '예배', icon: '⛪' }
+        };
+
+        let currentFilter = 'all';
+
+        // 반기 생성 함수 (2020-2029, 10년간)
+        function generateSemesters() {
+            const semesters = [];
+            for (let year = 2020; year <= 2029; year++) {
+                semesters.push(`${year}-1`);
+                semesters.push(`${year}-2`);
+            }
+            return semesters;
+        }
+
+        // 현재 반기 계산
+        function getCurrentSemester() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            return `${year}-${month <= 6 ? '1' : '2'}`;
+        }
+
+        // 로컬스토리지 초기화
+        function initializeStorage() {
+            if (!localStorage.getItem('ldi_data')) {
+                const initialData = {
+                    goals: {},
+                    dailyRecords: {}, // 일별 기록을 저장
+                    prayers: []
+                };
+                localStorage.setItem('ldi_data', JSON.stringify(initialData));
+            }
+        }
+
+        // 데이터 로드
+        function loadData() {
+            const data = localStorage.getItem('ldi_data');
+            return data ? JSON.parse(data) : { goals: {}, dailyRecords: {}, prayers: [] };
+        }
+
+        // 데이터 저장
+        function saveData(data) {
+            localStorage.setItem('ldi_data', JSON.stringify(data));
+        }
+
+        // 반기 선택 박스 초기화
+        function initializeSemesterSelectors() {
+            const semesters = generateSemesters();
+            const currentSemester = getCurrentSemester();
+            
+            const selectors = ['currentSemester', 'goalSemester', 'historySemester', 'exportSemester'];
+            selectors.forEach(id => {
+                const select = document.getElementById(id);
+                select.innerHTML = semesters.map(sem => 
+                    `<option value="${sem}" ${sem === currentSemester ? 'selected' : ''}>${sem}</option>`
+                ).join('');
+            });
+        }
+
+        // 오늘 날짜로 초기화
+        function initializeRecordDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+            document.getElementById('exportDate').value = today;
+        }
+
+        // 목표 저장
+        function saveGoal(category, value) {
+            const semester = document.getElementById('goalSemester').value;
+            const data = loadData();
+            
+            if (!data.goals[semester]) {
+                data.goals[semester] = {};
+            }
+            
+            data.goals[semester][category] = parseInt(value) || 0;
+            saveData(data);
+            showToast('목표가 저장되었습니다', 'success');
+        }
+
+        // 반기별 목표 로드
+        function loadGoalsForSemester() {
+            const semester = document.getElementById('goalSemester').value;
+            const data = loadData();
+            const goals = data.goals[semester] || {};
+            
+            Object.keys(categories).forEach(cat => {
+                const capitalizedCat = cat.charAt(0).toUpperCase() + cat.slice(1);
+                document.getElementById(`goal${capitalizedCat}`).value = goals[cat] || 0;
+            });
+        }
+
+        // 일일 기록 저장
+        document.getElementById('dailyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const semester = document.getElementById('currentSemester').value;
+            const recordDate = document.getElementById('recordDate').value;
+            const data = loadData();
+            
+            if (!data.dailyRecords[semester]) {
+                data.dailyRecords[semester] = {};
+            }
+            
+            const record = {
+                date: recordDate,
+                contact: parseInt(document.getElementById('contact').value) || 0,
+                fullGospel: parseInt(document.getElementById('fullGospel').value) || 0,
+                accept: parseInt(document.getElementById('accept').value) || 0,
+                nurture: parseInt(document.getElementById('nurture').value) || 0,
+                campus: parseInt(document.getElementById('campus').value) || 0,
+                saturdayTraining: parseInt(document.getElementById('saturdayTraining').value) || 0,
+                worship: parseInt(document.getElementById('worship').value) || 0
+            };
+            
+            // 해당 날짜에 이미 기록이 있으면 덮어쓰기
+            data.dailyRecords[semester][recordDate] = record;
+            
+            saveData(data);
+            showToast('오늘의 사역이 저장되었습니다', 'success');
+            
+            // 입력 필드 초기화 (날짜는 유지)
+            ['contact', 'fullGospel', 'accept', 'nurture', 'campus', 'saturdayTraining', 'worship'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            
+            updateStats();
+        });
+
+        // 기도제목 저장
+        document.getElementById('prayerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('prayerName').value;
+            const content = document.getElementById('prayerContent').value;
+            const data = loadData();
+            
+            data.prayers.unshift({
+                date: new Date().toISOString(),
+                name: name,
+                content: content
+            });
+            
+            saveData(data);
+            showToast('기도제목이 저장되었습니다', 'success');
+            this.reset();
+            loadPrayerHistory();
+        });
+
+        // 일별 히스토리 로드
+        function loadDailyHistory() {
+            const semester = document.getElementById('historySemester').value;
+            const data = loadData();
+            const records = data.dailyRecords[semester] || {};
+            const container = document.getElementById('dailyHistoryContainer');
+            
+            const recordsArray = Object.entries(records).map(([date, record]) => ({
+                date,
+                ...record
+            }));
+            
+            // 날짜별 정렬 (최신순)
+            recordsArray.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 필터 적용
+            let filteredRecords = recordsArray;
+            const now = new Date();
+            
+            if (currentFilter === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filteredRecords = recordsArray.filter(r => new Date(r.date) >= weekAgo);
+            } else if (currentFilter === 'month') {
+                const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                filteredRecords = recordsArray.filter(r => new Date(r.date) >= monthAgo);
+            }
+            
+            if (filteredRecords.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <p>저장된 일별 기록이 없습니다</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = filteredRecords.map(record => {
+                const date = new Date(record.date);
+                const dateStr = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+                const dayOfWeek = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()];
+                
+                const total = record.contact + record.fullGospel + record.accept + record.nurture + record.campus + record.saturdayTraining + record.worship;
+                
+                return `
+                    <div class="daily-record-card">
+                        <div class="daily-record-header">
+                            <div class="daily-record-date">${dateStr} (${dayOfWeek})</div>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <div class="daily-record-total">합계: ${total}</div>
+                                <button class="delete-record-btn" onclick="deleteDailyRecord('${semester}', '${record.date}')">삭제</button>
+                            </div>
+                        </div>
+                        <div class="daily-record-items">
+                            ${Object.entries(categories).map(([key, info]) => 
+                                record[key] > 0 ? `
+                                    <div class="daily-record-item">
+                                        <span class="daily-record-item-icon">${info.icon}</span>
+                                        <span>${info.label}:</span>
+                                        <span class="daily-record-item-value">${record[key]}</span>
+                                    </div>
+                                ` : ''
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 일별 기록 삭제
+        function deleteDailyRecord(semester, date) {
+            if (confirm(`${date} 기록을 삭제하시겠습니까?`)) {
+                const data = loadData();
+                delete data.dailyRecords[semester][date];
+                saveData(data);
+                showToast('기록이 삭제되었습니다', 'success');
+                loadDailyHistory();
+                updateStats();
+            }
+        }
+
+        // 필터 변경
+        function filterHistory(filter) {
+            currentFilter = filter;
+            
+            // 버튼 활성화 상태 변경
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            loadDailyHistory();
+        }
+
+        // 통계 업데이트 (일별 기록 합산)
+        function updateStats() {
+            const semester = document.getElementById('currentSemester').value;
+            const data = loadData();
+            const dailyRecords = data.dailyRecords[semester] || {};
+            const goals = data.goals[semester] || {};
+            
+            // 모든 일별 기록 합산
+            const totals = {
+                contact: 0,
+                fullGospel: 0,
+                accept: 0,
+                nurture: 0,
+                campus: 0,
+                saturdayTraining: 0,
+                worship: 0
+            };
+            
+            Object.values(dailyRecords).forEach(record => {
+                Object.keys(categories).forEach(cat => {
+                    totals[cat] += record[cat] || 0;
+                });
+            });
+            
+            // 통계 카드 생성
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = Object.entries(categories).map(([key, info]) => {
+                const current = totals[key];
+                const goal = goals[key] || 0;
+                const percentage = goal > 0 ? Math.round((current / goal) * 100) : 0;
+                
+                return `
+                    <div class="stat-card">
+                        <div class="stat-label">${info.icon} ${info.label}</div>
+                        <div class="stat-value">${current}</div>
+                        <div class="stat-target">목표: ${goal}</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${Math.min(percentage, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 테이블 생성
+            const tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = Object.entries(categories).map(([key, info]) => {
+                const current = totals[key];
+                const goal = goals[key] || 0;
+                const percentage = goal > 0 ? Math.round((current / goal) * 100) : 0;
+                
+                let badge = '';
+                if (percentage >= 100) {
+                    badge = '<span class="badge badge-success">달성 완료</span>';
+                } else if (percentage >= 70) {
+                    badge = '<span class="badge badge-warning">진행 중</span>';
+                } else {
+                    badge = '<span class="badge badge-danger">노력 필요</span>';
+                }
+                
+                return `
+                    <tr>
+                        <td><strong>${info.icon} ${info.label}</strong></td>
+                        <td>${current}</td>
+                        <td>${goal}</td>
+                        <td><strong>${percentage}%</strong></td>
+                        <td>${badge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 기도제목 히스토리 로드
+        function loadPrayerHistory() {
+            const data = loadData();
+            const container = document.getElementById('prayerHistory');
+            
+            if (data.prayers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🙏</div>
+                        <p>저장된 기도제목이 없습니다</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = data.prayers.map(prayer => {
+                const date = new Date(prayer.date);
+                const dateStr = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+                
+                return `
+                    <div class="prayer-card">
+                        <div class="prayer-header">
+                            <div>
+                                <div class="prayer-person">${prayer.name}</div>
+                                <div class="prayer-date">${dateStr}</div>
+                            </div>
+                        </div>
+                        <div class="prayer-content">${prayer.content}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 카톡 메시지 생성
+        function generateKakaoMessage() {
+            const semester = document.getElementById('exportSemester').value;
+            const selectedDate = document.getElementById('exportDate').value;
+            const data = loadData();
+            
+            if (!selectedDate) {
+                document.getElementById('kakaoPreview').textContent = '날짜를 선택하세요.';
+                return;
+            }
+            
+            // 1. 오늘의 사역 내용
+            const dailyRecords = data.dailyRecords[semester] || {};
+            const todayRecord = dailyRecords[selectedDate];
+            
+            let message = '🦁 LDI 사역 보고\n';
+            message += '━━━━━━━━━━━━━━━━\n\n';
+            
+            // 날짜 포맷팅
+            const dateObj = new Date(selectedDate);
+            const dateStr = `${dateObj.getFullYear()}.${String(dateObj.getMonth() + 1).padStart(2, '0')}.${String(dateObj.getDate()).padStart(2, '0')}`;
+            const dayOfWeek = ['일', '월', '화', '수', '목', '금', '토'][dateObj.getDay()];
+            
+            message += `📅 ${dateStr} (${dayOfWeek})\n\n`;
+            
+            // 오늘의 사역
+            message += '【 오늘의 사역 】\n';
+            if (todayRecord) {
+                Object.entries(categories).forEach(([key, info]) => {
+                    if (todayRecord[key] > 0) {
+                        message += `${info.icon} ${info.label}: ${todayRecord[key]}\n`;
+                    }
+                });
+            } else {
+                message += '(기록 없음)\n';
+            }
+            
+            message += '\n';
+            
+            // 2. 만난 영혼 (최근 기도제목)
+            message += '【 만난 영혼 】\n';
+            const recentPrayers = data.prayers
+                .filter(p => {
+                    const prayerDate = new Date(p.date).toISOString().split('T')[0];
+                    return prayerDate === selectedDate;
+                })
+                .slice(0, 5);
+            
+            if (recentPrayers.length > 0) {
+                recentPrayers.forEach(prayer => {
+                    message += `🙏 ${prayer.name}\n`;
+                    message += `   ${prayer.content}\n`;
+                });
+            } else {
+                message += '(기록 없음)\n';
+            }
+            
+            message += '\n';
+            
+            // 3. 누적 사역 현황 (반기 전체)
+            message += '【 누적 사역 현황 】\n';
+            message += `(${semester} 반기)\n\n`;
+            
+            const totals = {
+                contact: 0,
+                fullGospel: 0,
+                accept: 0,
+                nurture: 0,
+                campus: 0,
+                saturdayTraining: 0,
+                worship: 0
+            };
+            
+            Object.values(dailyRecords).forEach(record => {
+                Object.keys(categories).forEach(cat => {
+                    totals[cat] += record[cat] || 0;
+                });
+            });
+            
+            const goals = data.goals[semester] || {};
+            
+            Object.entries(categories).forEach(([key, info]) => {
+                const current = totals[key];
+                const goal = goals[key] || 0;
+                const percentage = goal > 0 ? Math.round((current / goal) * 100) : 0;
+                
+                message += `${info.icon} ${info.label}: ${current}`;
+                if (goal > 0) {
+                    message += ` / ${goal} (${percentage}%)`;
+                }
+                message += '\n';
+            });
+            
+            const totalSum = Object.values(totals).reduce((sum, val) => sum + val, 0);
+            const goalSum = Object.values(goals).reduce((sum, val) => sum + val, 0);
+            const totalPercentage = goalSum > 0 ? Math.round((totalSum / goalSum) * 100) : 0;
+            
+            message += '\n';
+            message += `📊 전체 합계: ${totalSum}`;
+            if (goalSum > 0) {
+                message += ` / ${goalSum} (${totalPercentage}%)`;
+            }
+            message += '\n';
+            
+            message += '\n━━━━━━━━━━━━━━━━';
+            
+            document.getElementById('kakaoPreview').textContent = message;
+        }
+
+        // 카톡 메시지 복사
+        function copyKakaoMessage() {
+            const message = document.getElementById('kakaoPreview').textContent;
+            
+            if (message === '날짜를 선택하세요.' || message === '미리보기를 생성하려면 날짜를 선택하세요.') {
+                showToast('날짜를 먼저 선택해주세요', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(message).then(() => {
+                showToast('카톡용 메시지가 복사되었습니다! 📋', 'success');
+            }).catch(() => {
+                showToast('복사에 실패했습니다', 'error');
+            });
+        }
+
+        // 전체 기록 복사
+        function copyAllRecords() {
+            const data = loadData();
+            const text = JSON.stringify(data, null, 2);
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('전체 기록이 클립보드에 복사되었습니다', 'success');
+            }).catch(() => {
+                showToast('복사에 실패했습니다', 'error');
+            });
+        }
+
+        // 데이터 내보내기
+        function exportData() {
+            const data = loadData();
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ldi_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('데이터가 내보내기되었습니다', 'success');
+        }
+
+        // 데이터 가져오기
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (confirm('기존 데이터를 모두 덮어쓰시겠습니까?')) {
+                        saveData(importedData);
+                        showToast('데이터를 가져왔습니다', 'success');
+                        location.reload();
+                    }
+                } catch (error) {
+                    showToast('잘못된 파일 형식입니다', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 현재 반기 초기화
+        function resetCurrentSemester() {
+            const semester = document.getElementById('currentSemester').value;
+            if (confirm(`${semester} 반기의 모든 실적을 초기화하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) {
+                const data = loadData();
+                delete data.dailyRecords[semester];
+                saveData(data);
+                showToast('현재 반기 실적이 초기화되었습니다', 'success');
+                updateStats();
+            }
+        }
+
+        // 전체 데이터 포맷
+        function formatAllData() {
+            if (confirm('⚠️ 정말로 모든 데이터를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.')) {
+                if (confirm('🔴 마지막 확인: 10개년 모든 데이터가 영구 삭제됩니다.')) {
+                    localStorage.removeItem('ldi_data');
+                    initializeStorage();
+                    showToast('모든 데이터가 초기화되었습니다', 'success');
+                    location.reload();
+                }
+            }
+        }
+
+        // 탭 전환
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            if (tabName === 'stats') {
+                updateStats();
+            } else if (tabName === 'prayer') {
+                loadPrayerHistory();
+            } else if (tabName === 'history') {
+                loadDailyHistory();
+            }
+        }
+
+        // 토스트 알림
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            
+            icon.textContent = type === 'success' ? '✅' : '❌';
+            msg.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 현재 반기 변경
+        function updateCurrentSemester() {
+            updateStats();
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeStorage();
+            initializeSemesterSelectors();
+            initializeRecordDate();
+            loadGoalsForSemester();
+            updateStats();
+            loadPrayerHistory();
+            loadDailyHistory();
+            generateKakaoMessage();
+        });
+    </script>
+</body>
+</html>
